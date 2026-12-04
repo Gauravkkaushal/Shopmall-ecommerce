@@ -20,6 +20,16 @@ const productSchema=new mongoose.Schema({
         type:String,
         required:true,
     },
+    category: {
+        type: String,
+        trim: true,
+    },
+    stock: {
+        type: Number,
+        min: 0,
+        validate: Number.isInteger,
+        default: 10,
+    },
     addedBy:{
         type:mongoose.Schema.Types.ObjectId,
         ref:"User"

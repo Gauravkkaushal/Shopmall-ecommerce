@@ -17,7 +17,7 @@ ShopMall features a **modern glassmorphism UI**, secure authentication, admin da
 ### 👤 **Frontend – User Experience**
 
 * ✨ **Modern UI/UX** with Glassmorphism, gradients & smooth animations
-* 🛒 **Product Gallery** with hover effects & responsive grid
+* 🛒 **Product Gallery** with a responsive grid and 12 products per page
 * 📌 **Smart Navbar** (live cart count, user pill, logout/login rendering)
 * 🔐 **Auth Pages** – Login & Register with split-screen modern UI
 * 🛍️ **Shopping Cart** – Add items, auto price calculation, remove items
@@ -92,16 +92,16 @@ cd Shopmall-ecommerce
 ### 2️⃣ **Setup Backend**
 
 ```bash
-cd ecommerce-backend
-npm install
+cd Server
+npm ci
 ```
 
-Create a **.env** file inside `ecommerce-backend`:
+Create a **.env** file inside `Server`:
 
 ```
 PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_super_secret_key
+MONGO_URL=mongodb://127.0.0.1:27017/ecommerce_db
+JWT_SECRET=replace_with_a_private_random_value
 ```
 
 Start backend server:
@@ -119,12 +119,14 @@ Backend runs on: **[http://localhost:5000](http://localhost:5000)**
 Open a new terminal:
 
 ```bash
-cd client
-npm install
+cd frontend
+npm ci
 npm run dev
 ```
 
 Frontend runs on: **[http://localhost:5173](http://localhost:5173)**
+
+The home page lists products from MongoDB. Sign in as an admin and use **Add Item** to add a product to the catalog.
 
 ---
 
@@ -135,10 +137,13 @@ Frontend runs on: **[http://localhost:5173](http://localhost:5173)**
 | POST   | `/api/auth/register`   | Register a new user    | Public   |
 | POST   | `/api/auth/login`      | Login user & get token | Public   |
 | GET    | `/api/products`        | Fetch all products     | Public   |
+| GET    | `/api/products/catalog` | Fetch up to 12 product cards and a `nextCursor` | Public |
 | POST   | `/api/products/add`    | Add new product        | Admin 🔒 |
 | POST   | `/api/cart/add`        | Add item to cart       | User 🔒  |
 | GET    | `/api/cart`            | Get user cart          | User 🔒  |
 | DELETE | `/api/cart/remove/:id` | Remove cart item       | User 🔒  |
+
+To request another catalog page, pass the previous response's `nextCursor` as the `before` query parameter. A `null` cursor marks the last page.
 
 ---
 

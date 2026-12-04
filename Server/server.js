@@ -18,7 +18,7 @@ app.use(
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/cart", cartRoutes);
-const MONGO_URL = process.env.MONGO_URL;
+const MONGO_URL = process.env.MONGO_URL || "mongodb://127.0.0.1:27017/ecommerce_db";
 
 mongoose
   .connect(MONGO_URL)

@@ -1,7 +1,7 @@
 // routes/productRoutes.js
 const express = require('express');
 const router = express.Router();
-const { createProduct, getAllProducts } = require('../controllers/productController');
+const { createProduct, getAllProducts, getCatalog } = require('../controllers/productController');
 
 const { protect, adminOnly } = require('../middlewares/authmiddleware');
 
@@ -14,5 +14,6 @@ router.post('/add', protect, adminOnly, createProduct);
 // 2. Get All Products (PUBLIC: Koi bhi dekh sakta hai)
 // Yahan koi guard nahi chahiye
 router.get('/', getAllProducts);
+router.get('/catalog', getCatalog);
 
 module.exports = router;
