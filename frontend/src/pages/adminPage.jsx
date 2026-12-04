@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import { API } from '../api';
 import { useNavigate } from 'react-router-dom';
 
 const AdminPage = () => {
@@ -29,7 +30,7 @@ const AdminPage = () => {
         headers: { Authorization: `Bearer ${token}` }
       };
 
-      await axios.post('http://localhost:5000/api/products/add', product, config);
+      await axios.post(`${API}/api/products/add`, product, config);
       
       alert("Product Launched Successfully! 🚀");
       navigate('/'); // Kaam khatam, Home par bhejo

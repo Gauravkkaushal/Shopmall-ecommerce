@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
+import { API } from '../api';
 import { FaShoppingCart, FaStar, FaArrowRight } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
@@ -14,7 +15,7 @@ const HomePage = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await axios.get('http://localhost:5000/api/products');
+        const response = await axios.get(`${API}/api/products`);
         setProducts(response.data);
         setLoading(false);
       } catch (error) {
@@ -33,7 +34,7 @@ const HomePage = () => {
       return;
     }
     try {
-      await axios.post('http://localhost:5000/api/cart/add', { productId, quantity: 1 }, {
+      await axios.post(`${API}/api/cart/add`, { productId, quantity: 1 }, {
         headers: { Authorization: `Bearer ${token}` }
       });
       toast.success("Added to Cart!"); // Sundar Popup
@@ -86,7 +87,7 @@ const HomePage = () => {
                 
                 {/* Image */}
                 <div className="h-64 bg-gray-50 p-6 flex items-center justify-center relative">
-                  <img src={product.imageUrl} alt={product.name} className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500 mix-blend-multiply" />
+                  <img src={product.imageUrl} alt={product.name} loading="lazy" className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500 mix-blend-multiply" />
                   
                   {/* Floating Add Button (Only visible on hover) */}
                   <button 

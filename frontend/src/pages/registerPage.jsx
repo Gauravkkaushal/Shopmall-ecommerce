@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { API } from '../api';
 
 const RegisterPage = () => {
   const navigate = useNavigate(); // Page badalne ke liye (Register -> Login)
@@ -22,7 +23,7 @@ const RegisterPage = () => {
     e.preventDefault(); // Page refresh hone se roko
     try {
       // Backend ko data bhejo
-      const response = await axios.post('http://localhost:5000/api/auth/register', formData);
+      const response = await axios.post(`${API}/api/auth/register`, formData);
       
       alert("Registration Successful! 🎉 Ab Login karein.");
       navigate('/login'); // User ko Login page par bhej do

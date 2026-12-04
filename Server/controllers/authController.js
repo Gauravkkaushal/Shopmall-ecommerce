@@ -2,7 +2,6 @@ const bcrypt=require('bcrypt');
 const User=require("../model/userModel");
 const jwt=require('jsonwebtoken');
 const registerUser=async(req,res)=>{
-    console.log("User Model Check:", User);
     try{
     const {username,email,password}=req.body;
     if(!username||!email||!password){
@@ -29,7 +28,6 @@ catch(e){
     res.status(500).json({message:"Server Error",error:e.message})
 }
 };
-console.log("Secret Key Check:", process.env.JWT_SECRET);
 const loginUser=async(req,res)=>{
     try{
     const {email,password}=req.body;

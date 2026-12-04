@@ -1,26 +1,23 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { API } from '../api';
 import { FaTrash, FaArrowRight, FaShoppingBag } from "react-icons/fa";
 import { Link } from "react-router-dom";
 
 const CartPage = () => {
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [totalPrice, setTotalPrice] = useState(0);
 
   // 1. Cart ka data maango
   useEffect(() => {
     fetchCart();
   }, []);
 
-  // 2. Bill Calculate karo (Jab bhi cartItems badle)
-  useEffect(() => {
-    // reduce: Ye array ghumakar ek single number (Total) banata hai
-    const total = cartItems.reduce((acc, item) => {
-      return acc + item.productId.price * item.quantity;
-    }, 0);
-    setTotalPrice(total);
-  }, [cartItems]);
+  // 2. Bill: derived from cartItems, no extra state
+  const totalPrice = cartItems.reduce(
+    (acc, item) => acc + item.productId.price * item.quantity,
+    0,
+  );
 
   const fetchCart = async () => {
     const token = localStorage.getItem("token");
@@ -31,7 +28,7 @@ const CartPage = () => {
 
     try {
       const response = await axios.get(
-        "https://shopmall-ecommerce.onrender.com/api/cart",
+        `${API}/api/cart`,
         {
           headers: { Authorization: `Bearer ${token}` },
         },
@@ -49,7 +46,7 @@ const CartPage = () => {
   const handleRemove = async (productId) => {
     const token = localStorage.getItem("token");
     try {
-      await axios.delete(`http://localhost:5000/api/cart/remove/${productId}`, {
+      await axios.delete(`${API}/api/cart/remove/${productId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -107,6 +104,7 @@ const CartPage = () => {
                   <img
                     src={item.productId.imageUrl}
                     alt={item.productId.name}
+                    loading="lazy"
                     className="w-24 h-24 object-cover rounded-md"
                   />
 

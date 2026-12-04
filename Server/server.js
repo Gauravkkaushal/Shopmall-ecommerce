@@ -10,7 +10,7 @@ const app = express();
 app.use(express.json());
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
     credentials: true,
   }),
 );
@@ -24,10 +24,12 @@ mongoose
   .connect(MONGO_URL)
   .then(() => {
     console.log("connected to database");
-    app.listen(5000, () => {
-      console.log("Server Started");
+    const PORT = process.env.PORT || 5000;
+    app.listen(PORT, () => {
+      console.log(`Server Started on ${PORT}`);
     });
   })
   .catch((err) => {
     console.log("Error", err);
+    process.exit(1); // let the host restart instead of running with no DB
   });

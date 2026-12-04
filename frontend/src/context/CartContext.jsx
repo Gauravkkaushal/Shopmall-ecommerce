@@ -1,6 +1,7 @@
 // src/context/CartContext.jsx
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import axios from 'axios';
+import { API } from '../api';
 
 // 1. Context Create karo
 const CartContext = createContext();
@@ -19,7 +20,7 @@ export const CartProvider = ({ children }) => {
 
     try {
       // Backend se poocho: "Kitne items hain?"
-      const response = await axios.get('http://localhost:5000/api/cart', {
+      const response = await axios.get(`${API}/api/cart`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       // Items ki total quantity jodo

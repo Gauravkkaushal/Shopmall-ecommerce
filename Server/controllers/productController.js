@@ -27,7 +27,7 @@ const createProduct=async(req,res)=>{
 
 const getAllProducts=async(req,res)=>{
     try{
-        const products=await Product.find();
+        const products=await Product.find().lean();
         res.status(200).json(products);
     }catch(err){
         res.status(500).json({message:"Server error",error:err.message});

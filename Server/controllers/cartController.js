@@ -35,7 +35,7 @@ const getCart=async(req,res)=>{
     try{
         const userId=req.user.id;
 
-        const cart=await Cart.findOne({user:userId}).populate('items.productId');
+        const cart=await Cart.findOne({user:userId}).populate('items.productId').lean();
         if (!cart) {
             return res.status(200).json({ items: [] }); // Agar cart nahi hai, khali list bhejo
         }

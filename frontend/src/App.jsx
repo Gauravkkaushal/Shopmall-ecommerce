@@ -1,12 +1,12 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast'; // 1. Import Toaster
 
 import HomePage from './pages/homePage';
-import LoginPage from './pages/loginPage';
-import RegisterPage from './pages/registerPage';
-import CartPage from './pages/cartPage';
-import AdminPage from './pages/adminPage';
+const LoginPage = lazy(() => import('./pages/loginPage'));
+const RegisterPage = lazy(() => import('./pages/registerPage'));
+const CartPage = lazy(() => import('./pages/cartPage'));
+const AdminPage = lazy(() => import('./pages/adminPage'));
 import Navbar from './components/NavBar';
 import Footer from './components/Footer'; // 2. Import Footer
 
@@ -30,6 +30,7 @@ function App() {
         
         {/* Main Content ke liye min-height di taaki footer niche rahe */}
         <div className="min-h-screen">
+            <Suspense fallback={null}>
             <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<LoginPage />} />
@@ -37,6 +38,7 @@ function App() {
             <Route path="/cart" element={<CartPage />} />
             <Route path="/admin" element={<AdminRoute><AdminPage /></AdminRoute>} />
             </Routes>
+            </Suspense>
         </div>
 
         {/* 4. Footer Jod Diya */}
