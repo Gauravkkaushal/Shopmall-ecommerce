@@ -1,180 +1,109 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { useCallback, useEffect, useState } from 'react';
+import axios from 'axios';
+import { Link } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
 import { API } from '../api';
-import { FaTrash, FaArrowRight, FaShoppingBag } from "react-icons/fa";
-import { Link } from "react-router-dom";
+import { useCart } from '../context/useCart';
+import { formatPrice } from '../formatPrice';
 
-const CartPage = () => {
-  const [cartItems, setCartItems] = useState([]);
-  const [loading, setLoading] = useState(true);
+export default function CartPage() {
+  const [items, setItems] = useState([]);
+  const [cartStatus, setCartStatus] = useState('loading');
+  const { fetchCartCount } = useCart();
 
-  // 1. Cart ka data maango
-  useEffect(() => {
-    fetchCart();
-  }, []);
-
-  // 2. Bill: derived from cartItems, no extra state
-  const totalPrice = cartItems.reduce(
-    (acc, item) => acc + item.productId.price * item.quantity,
-    0,
-  );
-
-  const fetchCart = async () => {
-    const token = localStorage.getItem("token");
+  const loadCart = useCallback(async (signal) => {
+    const token = localStorage.getItem('token');
     if (!token) {
-      setLoading(false);
+      setCartStatus('ready');
       return;
     }
-
+    setCartStatus('loading');
     try {
-      const response = await axios.get(
-        `${API}/api/cart`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      );
-      // Backend se items array nikalo (Agar cart nahi hai toh empty array)
-      setCartItems(response.data.items || []);
-      setLoading(false);
-    } catch (error) {
-      console.error(error);
-      setLoading(false);
+      const { data } = await axios.get(`${API}/api/cart`, {
+        headers: { Authorization: `Bearer ${token}` },
+        signal,
+      });
+      if (signal?.aborted) return;
+      setItems((data.items || []).filter((item) => item.productId));
+      setCartStatus('ready');
+    } catch {
+      if (!signal?.aborted) setCartStatus('error');
     }
-  };
+  }, []);
 
-  // 3. Item Delete karne ka logic
-  const handleRemove = async (productId) => {
-    const token = localStorage.getItem("token");
+  useEffect(() => {
+    const request = new AbortController();
+    loadCart(request.signal);
+    return () => request.abort();
+  }, [loadCart]);
+
+  async function removeProduct(productId) {
+    const token = localStorage.getItem('token');
     try {
       await axios.delete(`${API}/api/cart/remove/${productId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-
-      // Page refresh kiye bina list se item hata do (Optimistic Update)
-      // Filter: "Wo item rakho jiski ID delete wali ID se match NAHI karti"
-      setCartItems(
-        cartItems.filter((item) => item.productId._id !== productId),
-      );
-
-      alert("Item removed!");
-    } catch (error) {
-      console.error(error);
-      alert("Error removing item");
+      setItems((current) => current.filter((item) => item.productId._id !== productId));
+      fetchCartCount();
+      toast.success('Removed from cart', { id: 'cart-status' });
+    } catch {
+      toast.error('Could not remove this product. Try again.', { id: 'cart-status' });
     }
-  };
+  }
 
-  if (loading)
-    return (
-      <div className="text-center mt-20 text-xl font-bold">
-        Loading Cart... ⏳
-      </div>
-    );
+  const subtotal = items.reduce((total, item) => total + item.productId.price * item.quantity, 0);
+  const tax = Math.round(subtotal * 0.18);
 
   return (
-    <div className="bg-gray-50 min-h-screen py-10">
-      <div className="container mx-auto px-6">
-        <h2 className="text-3xl font-bold mb-8 text-gray-800 flex items-center gap-3">
-          <FaShoppingBag /> My Shopping Cart
-        </h2>
-
-        {cartItems.length === 0 ? (
-          // --- EMPTY CART STATE ---
-          <div className="text-center py-20 bg-white rounded-xl shadow-sm">
-            <h3 className="text-2xl font-bold text-gray-400 mb-4">
-              Your cart is empty 😢
-            </h3>
-            <Link
-              to="/"
-              className="bg-blue-600 text-white px-6 py-3 rounded-full font-bold hover:bg-blue-700 transition-colors"
-            >
-              Start Shopping
-            </Link>
-          </div>
-        ) : (
-          // --- FILLED CART (Split Screen) ---
-          <div className="flex flex-col lg:flex-row gap-10">
-            {/* LEFT: CART ITEMS LIST */}
-            <div className="lg:w-2/3 space-y-6">
-              {cartItems.map((item) => (
-                <div
-                  key={item._id}
-                  className="flex items-center bg-white p-4 rounded-xl shadow-sm border border-gray-100"
+    <section className="page-width page-section">
+      <h1 className="section-title">Your cart</h1>
+      {cartStatus === 'loading' && <p role="status">Loading cart…</p>}
+      {cartStatus === 'error' && (
+        <div className="empty-panel">
+          <p role="alert">Could not load your cart.</p>
+          <button type="button" className="button button-outline" onClick={() => loadCart()}>Try again</button>
+        </div>
+      )}
+      {cartStatus === 'ready' && (items.length === 0 ? (
+        <div className="empty-panel">
+          <p>Your cart is empty.</p>
+          <Link className="button button-primary" to="/#products">Browse products</Link>
+        </div>
+      ) : (
+        <div className="cart-layout">
+          <ul className="cart-list">
+            {items.map(({ _id, productId: product, quantity }) => (
+              <li className="cart-row" key={_id}>
+                <div className="cart-image"><img src={product.imageUrl} alt={product.name} loading="lazy" /></div>
+                <div className="cart-item">
+                  <h2>{product.name}</h2>
+                  <p>{formatPrice(product.price)}</p>
+                  <p className="muted">Quantity {quantity}</p>
+                </div>
+                <button
+                  type="button"
+                  className="button button-outline button-compact"
+                  aria-label={`Remove ${product.name} from cart`}
+                  onClick={() => removeProduct(product._id)}
                 >
-                  {/* Product Image */}
-                  <img
-                    src={item.productId.imageUrl}
-                    alt={item.productId.name}
-                    loading="lazy"
-                    className="w-24 h-24 object-cover rounded-md"
-                  />
-
-                  {/* Product Details */}
-                  <div className="ml-6 flex-1">
-                    <h3 className="text-lg font-bold text-gray-800">
-                      {item.productId.name}
-                    </h3>
-                    <p className="text-gray-500 text-sm">
-                      {item.productId.category}
-                    </p>
-                    <p className="text-blue-600 font-bold mt-1">
-                      ₹ {item.productId.price}
-                    </p>
-                  </div>
-
-                  {/* Quantity & Remove */}
-                  <div className="flex flex-col items-end gap-3">
-                    <span className="text-gray-600 font-medium">
-                      Qty: {item.quantity}
-                    </span>
-
-                    <button
-                      onClick={() => handleRemove(item.productId._id)}
-                      className="text-red-500 hover:text-red-700 flex items-center gap-1 text-sm font-bold bg-red-50 px-3 py-1 rounded-full transition-colors"
-                    >
-                      <FaTrash /> Remove
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* RIGHT: BILL SUMMARY (Fixed Box) */}
-            <div className="lg:w-1/3">
-              <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 sticky top-24">
-                <h3 className="text-xl font-bold mb-6 border-b pb-4">
-                  Order Summary
-                </h3>
-
-                <div className="flex justify-between mb-4 text-gray-600">
-                  <span>Subtotal ({cartItems.length} items)</span>
-                  <span>₹ {totalPrice}</span>
-                </div>
-                <div className="flex justify-between mb-4 text-gray-600">
-                  <span>Tax (GST 18%)</span>
-                  <span>₹ {Math.round(totalPrice * 0.18)}</span>
-                </div>
-                <div className="flex justify-between mb-6 text-gray-600">
-                  <span>Shipping</span>
-                  <span className="text-green-600 font-bold">Free</span>
-                </div>
-
-                <div className="border-t pt-4 flex justify-between items-center mb-6">
-                  <span className="text-xl font-bold text-gray-800">Total</span>
-                  <span className="text-2xl font-bold text-blue-600">
-                    ₹ {totalPrice + Math.round(totalPrice * 0.18)}
-                  </span>
-                </div>
-
-                <button className="w-full bg-black text-white py-4 rounded-xl font-bold text-lg hover:bg-gray-800 transition-transform active:scale-95 flex items-center justify-center gap-2">
-                  Proceed to Checkout <FaArrowRight />
+                  Remove
                 </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+              </li>
+            ))}
+          </ul>
+          <aside className="order-summary" aria-labelledby="summary-title">
+            <h2 id="summary-title">Order summary</h2>
+            <dl>
+              <div><dt>Subtotal</dt><dd>{formatPrice(subtotal)}</dd></div>
+              <div><dt>GST (18%)</dt><dd>{formatPrice(tax)}</dd></div>
+              <div><dt>Shipping</dt><dd>Free</dd></div>
+              <div className="summary-total"><dt>Total</dt><dd>{formatPrice(subtotal + tax)}</dd></div>
+            </dl>
+            <button className="button button-primary" type="button" disabled>Checkout</button>
+            <p className="muted">Checkout is currently unavailable.</p>
+          </aside>
+        </div>
+      ))}
+    </section>
   );
-};
-
-export default CartPage;
+}

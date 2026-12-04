@@ -1,52 +1,72 @@
-import React, { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { Toaster } from 'react-hot-toast'; // 1. Import Toaster
-
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Toaster } from 'react-hot-toast';
+import Navbar from './components/NavBar';
+import Footer from './components/Footer';
+import { CartProvider } from './context/CartContext';
 import HomePage from './pages/homePage';
+
 const LoginPage = lazy(() => import('./pages/loginPage'));
 const RegisterPage = lazy(() => import('./pages/registerPage'));
 const CartPage = lazy(() => import('./pages/cartPage'));
 const AdminPage = lazy(() => import('./pages/adminPage'));
-import Navbar from './components/NavBar';
-import Footer from './components/Footer'; // 2. Import Footer
 
-import { CartProvider } from './context/CartContext';
+function readUser() {
+  try {
+    return localStorage.getItem('token') ? JSON.parse(localStorage.getItem('user')) : null;
+  } catch {
+    return null;
+  }
+}
 
-const AdminRoute = ({ children }) => {
-  const userString = localStorage.getItem('user');
-  const user = userString ? JSON.parse(userString) : null;
-  if (!user || user.role !== 'ADMIN') return <Navigate to="/" replace />;
-  return children;
-};
+function RouteScroll() {
+  const { pathname, hash, key } = useLocation();
 
-function App() {
+  useEffect(() => {
+    if (pathname === '/' && hash === '#products') {
+      document.getElementById('products')?.scrollIntoView();
+    } else if (!hash) {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, hash, key]);
+
+  return null;
+}
+
+export default function App() {
+  const [user, setUser] = useState(readUser);
+
   return (
     <CartProvider>
       <BrowserRouter>
-        {/* 3. Toaster yahan lagaya (Notifications ke liye) */}
-        <Toaster position="top-center" toastOptions={{ duration: 3000 }} />
-        
-        <Navbar />
-        
-        {/* Main Content ke liye min-height di taaki footer niche rahe */}
-        <div className="min-h-screen">
-            <Suspense fallback={null}>
+        <RouteScroll />
+        <Toaster
+          position="bottom-center"
+          toastOptions={{
+            duration: 2800,
+            style: {
+              background: 'var(--surface)',
+              color: 'var(--ink)',
+              border: '1px solid var(--line)',
+              boxShadow: '0 1px 2px #262a240c',
+            },
+          }}
+        />
+        <a className="skip-link" href="#main-content">Skip to content</a>
+        <Navbar user={user} onSignOut={() => setUser(null)} />
+        <main id="main-content" tabIndex={-1}>
+          <Suspense fallback={<p className="page-width page-section" role="status">Loading page…</p>}>
             <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/cart" element={<CartPage />} />
-            <Route path="/admin" element={<AdminRoute><AdminPage /></AdminRoute>} />
+              <Route path="/" element={<HomePage />} />
+              <Route path="/login" element={<LoginPage onSignIn={setUser} />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/cart" element={<CartPage />} />
+              <Route path="/admin" element={user?.role === 'ADMIN' ? <AdminPage /> : <Navigate to="/" replace />} />
             </Routes>
-            </Suspense>
-        </div>
-
-        {/* 4. Footer Jod Diya */}
+          </Suspense>
+        </main>
         <Footer />
-        
       </BrowserRouter>
     </CartProvider>
   );
 }
-
-export default App;
