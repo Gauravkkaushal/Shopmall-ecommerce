@@ -7,14 +7,24 @@ const cartRoutes = require("./routes/cartRoute");
 const authRoutes = require("./routes/authRoutes");
 const app = express();
 
+app.disable("x-powered-by");
+app.use((req, res, next) => {
+  res.set("X-Content-Type-Options", "nosniff");
+  next();
+});
 app.use(express.json());
 app.use(
   cors({
     origin: process.env.CLIENT_URL || "http://localhost:5173",
     credentials: true,
+    maxAge: 600,
   }),
 );
 
+app.use(["/api/auth", "/api/cart"], (req, res, next) => {
+  res.set("Cache-Control", "private, no-store");
+  next();
+});
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/cart", cartRoutes);

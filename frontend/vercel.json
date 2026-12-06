@@ -1,3 +1,10 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "headers": [{
+    "source": "/catalog-data",
+    "headers": [{ "key": "x-vercel-enable-rewrite-caching", "value": "1" }]
+  }],
+  "rewrites": [
+    { "source": "/catalog-data", "destination": "https://shopmall-api.onrender.com/api/products/catalog" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }

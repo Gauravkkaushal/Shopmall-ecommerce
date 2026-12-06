@@ -57,7 +57,7 @@ export default function App() {
         <main id="main-content" tabIndex={-1}>
           <Suspense fallback={<p className="page-width page-section" role="status">Loading page…</p>}>
             <Routes>
-              <Route path="/" element={<HomePage />} />
+              <Route path="/" element={<HomePage isAdmin={user?.role === 'ADMIN'} />} />
               <Route path="/login" element={<LoginPage onSignIn={setUser} />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/cart" element={<CartPage />} />

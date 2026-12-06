@@ -25,7 +25,7 @@ const cartSchema=new mongoose.Schema({
         unique:true,
     },
     items:[itemSchema],
-},{timestamps:true});
+},{timestamps:true, optimisticConcurrency:true});
 
 
 const cartModel=mongoose.model("Cart",cartSchema);

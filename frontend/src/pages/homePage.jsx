@@ -6,20 +6,24 @@ import { API } from '../api';
 import { useCart } from '../context/useCart';
 import { formatPrice } from '../formatPrice';
 
-export default function HomePage() {
+export default function HomePage({ isAdmin }) {
   const [products, setProducts] = useState([]);
   const [nextCursor, setNextCursor] = useState(null);
   const [catalogStatus, setCatalogStatus] = useState('loading');
+  const [addingProductId, setAddingProductId] = useState(null);
   const navigate = useNavigate();
   const { fetchCartCount } = useCart();
 
   const loadProducts = useCallback(async (before, signal) => {
     setCatalogStatus('loading');
     try {
-      const { data } = await axios.get(`${API}/api/products/catalog`, {
+      const url = !before && !isAdmin && window.location.hostname === 'shopmall-ecommerce.vercel.app'
+        ? '/catalog-data'
+        : `${API}/api/products/catalog`;
+      const { data } = await axios.get(url, {
         params: { before },
         signal,
-        timeout: 15000,
+        timeout: 65000,
       });
       if (signal?.aborted) return;
       if (!Array.isArray(data?.products)) throw new Error('Invalid catalog response');
@@ -29,7 +33,7 @@ export default function HomePage() {
     } catch {
       if (!signal?.aborted) setCatalogStatus('error');
     }
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => {
     const request = new AbortController();
@@ -44,6 +48,7 @@ export default function HomePage() {
       navigate('/login');
       return;
     }
+    setAddingProductId(productId);
     try {
       await axios.post(`${API}/api/cart/add`, { productId, quantity: 1 }, {
         headers: { Authorization: `Bearer ${token}` },
@@ -52,6 +57,8 @@ export default function HomePage() {
       fetchCartCount();
     } catch {
       toast.error('Could not add this product. Try again.', { id: 'cart-status' });
+    } finally {
+      setAddingProductId(null);
     }
   }
 
@@ -94,9 +101,10 @@ export default function HomePage() {
                     type="button"
                     className="button button-outline button-compact"
                     onClick={() => addToCart(product._id)}
+                    disabled={addingProductId !== null}
                     aria-label={`Add ${product.name} to cart`}
                   >
-                    Add to cart
+                    {addingProductId === product._id ? 'Adding…' : 'Add to cart'}
                   </button>
                 </div>
               </li>

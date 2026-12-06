@@ -27,7 +27,8 @@ const createProduct=async(req,res)=>{
         if (err.name === 'ValidationError') {
             return res.status(400).json({ message: err.message });
         }
-        res.status(500).json({message:"Server error",error:err.message});
+        console.error('Product creation failed:', err);
+        res.status(500).json({message:"Server error"});
     }
 
 };
@@ -38,7 +39,8 @@ const getAllProducts=async(req,res)=>{
         const products=await Product.find().lean();
         res.status(200).json(products);
     }catch(err){
-        res.status(500).json({message:"Server error",error:err.message});
+        console.error('Product query failed:', err);
+        res.status(500).json({message:"Server error"});
     }
 }
 
@@ -61,6 +63,9 @@ const getCatalog = async (req, res) => {
             ? products.at(-1)._id
             : null;
 
+        if (before === undefined) {
+            res.set('Vercel-CDN-Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
+        }
         res.json({ products, nextCursor });
     } catch (error) {
         console.error('Catalog query failed:', error);
