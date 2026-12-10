@@ -28,7 +28,7 @@ const registerUser=async(req,res)=>{
 }
 catch(e){
     if (e.code === 11000) {
-        return res.status(400).json({message:"User already existed"});
+        return res.status(400).json({message: e.keyPattern?.username ? "Username already taken" : "User already existed"});
     }
     console.error('Registration failed:', e);
     res.status(500).json({message:"Server error"});

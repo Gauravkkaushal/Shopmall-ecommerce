@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
@@ -11,10 +11,13 @@ export default function HomePage({ isAdmin }) {
   const [nextCursor, setNextCursor] = useState(null);
   const [catalogStatus, setCatalogStatus] = useState('loading');
   const [addingProductId, setAddingProductId] = useState(null);
+  const catalogRequest = useRef(null);
   const navigate = useNavigate();
   const { fetchCartCount } = useCart();
 
-  const loadProducts = useCallback(async (before, signal) => {
+  const loadProducts = useCallback(async (before) => {
+    // Shared by every page, so a reload also drops a page still on its way
+    const { signal } = catalogRequest.current;
     setCatalogStatus('loading');
     try {
       const url = !before && !isAdmin && window.location.hostname === 'shopmall-ecommerce.vercel.app'
@@ -37,7 +40,8 @@ export default function HomePage({ isAdmin }) {
 
   useEffect(() => {
     const request = new AbortController();
-    loadProducts(null, request.signal);
+    catalogRequest.current = request;
+    loadProducts(null);
     return () => request.abort();
   }, [loadProducts]);
 
@@ -55,8 +59,8 @@ export default function HomePage({ isAdmin }) {
       });
       toast.success('Added to cart', { id: 'cart-status' });
       fetchCartCount();
-    } catch {
-      toast.error('Could not add this product. Try again.', { id: 'cart-status' });
+    } catch (error) {
+      if (error.response?.status !== 401) toast.error('Could not add this product. Try again.', { id: 'cart-status' });
     } finally {
       setAddingProductId(null);
     }
