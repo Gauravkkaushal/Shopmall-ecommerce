@@ -19,9 +19,12 @@ export default function RegisterPage() {
       toast.success('Account created');
       navigate('/login', { replace: true });
     } catch (error) {
-      setError(error.response?.data?.message === 'User already existed'
-        ? 'An account already uses this email. Sign in below.'
-        : 'Could not create your account. Try again.');
+      const reasons = {
+        'User already existed': 'An account already uses this email. Sign in below.',
+        'Username already taken': 'That username is taken. Choose another.',
+        'Password must fit within 72 UTF-8 bytes': 'That password is too long. Use a shorter one.',
+      };
+      setError(reasons[error.response?.data?.message] || 'Could not create your account. Try again.');
       setSaving(false);
     }
   }
@@ -32,8 +35,8 @@ export default function RegisterPage() {
         <h1 className="section-title">Create an account</h1>
         <form className="field-stack" onSubmit={handleSubmit}>
           <label className="field">
-            Name
-            <input name="username" autoComplete="name" required />
+            Username
+            <input name="username" autoComplete="nickname" required />
           </label>
           <label className="field">
             Email

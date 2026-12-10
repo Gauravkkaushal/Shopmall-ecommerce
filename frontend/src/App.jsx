@@ -62,6 +62,7 @@ export default function App() {
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/cart" element={<CartPage />} />
               <Route path="/admin" element={user?.role === 'ADMIN' ? <AdminPage /> : <Navigate to="/" replace />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
         </main>

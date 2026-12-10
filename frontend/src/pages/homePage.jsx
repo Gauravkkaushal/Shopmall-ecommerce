@@ -55,8 +55,8 @@ export default function HomePage({ isAdmin }) {
       });
       toast.success('Added to cart', { id: 'cart-status' });
       fetchCartCount();
-    } catch {
-      toast.error('Could not add this product. Try again.', { id: 'cart-status' });
+    } catch (error) {
+      if (error.response?.status !== 401) toast.error('Could not add this product. Try again.', { id: 'cart-status' });
     } finally {
       setAddingProductId(null);
     }

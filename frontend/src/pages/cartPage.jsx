@@ -46,8 +46,8 @@ export default function CartPage() {
       setItems((current) => current.filter((item) => item.productId._id !== productId));
       fetchCartCount();
       toast.success('Removed from cart', { id: 'cart-status' });
-    } catch {
-      toast.error('Could not remove this product. Try again.', { id: 'cart-status' });
+    } catch (error) {
+      if (error.response?.status !== 401) toast.error('Could not remove this product. Try again.', { id: 'cart-status' });
     }
   }
 
