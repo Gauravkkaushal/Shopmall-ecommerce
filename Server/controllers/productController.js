@@ -54,7 +54,7 @@ const getCatalog = async (req, res) => {
     try {
         const filter = before ? { _id: { $lt: before } } : {};
         const results = await Product.find(filter)
-            .select('_id name price imageUrl category')
+            .select('_id name price imageUrl category stock')
             .sort({ _id: -1 })
             .limit(CATALOG_PAGE_SIZE + 1)
             .lean();

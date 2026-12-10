@@ -60,7 +60,8 @@ export default function HomePage({ isAdmin }) {
       toast.success('Added to cart', { id: 'cart-status' });
       fetchCartCount();
     } catch (error) {
-      if (error.response?.status !== 401) toast.error('Could not add this product. Try again.', { id: 'cart-status' });
+      const { status, data } = error.response || {};
+      if (status !== 401) toast.error((status === 409 && data?.message) || 'Could not add this product. Try again.', { id: 'cart-status' });
     } finally {
       setAddingProductId(null);
     }
@@ -105,10 +106,10 @@ export default function HomePage({ isAdmin }) {
                     type="button"
                     className="button button-outline button-compact"
                     onClick={() => addToCart(product._id)}
-                    disabled={addingProductId !== null}
-                    aria-label={`Add ${product.name} to cart`}
+                    disabled={addingProductId !== null || product.stock === 0}
+                    aria-label={product.stock === 0 ? `${product.name} is out of stock` : `Add ${product.name} to cart`}
                   >
-                    {addingProductId === product._id ? 'Adding…' : 'Add to cart'}
+                    {product.stock === 0 ? 'Out of stock' : addingProductId === product._id ? 'Adding…' : 'Add to cart'}
                   </button>
                 </div>
               </li>

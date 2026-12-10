@@ -28,7 +28,7 @@ export default function LoginPage({ onSignIn }) {
       const status = error.response?.status;
       setError(status === 400 || status === 401
         ? 'Check your email and password.'
-        : 'Could not sign in. Try again.');
+        : (status === 429 && error.response.data?.message) || 'Could not sign in. Try again.');
       setLoading(false);
     }
   }

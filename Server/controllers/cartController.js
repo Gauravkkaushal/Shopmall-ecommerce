@@ -8,12 +8,17 @@ const addCart=async(req,res)=>{
         if (!isObjectIdOrHexString(productId) || !Number.isSafeInteger(quantity) || quantity < 1) {
             return res.status(400).json({ message: 'Provide a product ID and a positive integer quantity' });
         }
-        if (!await Product.exists({ _id: productId })) {
+        const product = await Product.findById(productId, 'stock');
+        if (!product) {
             return res.status(404).json({ message: 'Product not found' });
         }
         const userId=req.user.id;
 
         let cart=await Cart.findOne({user:userId});
+        const inCart = cart?.items.find(p=>p.productId==productId)?.quantity || 0;
+        if (inCart + quantity > product.stock) {
+            return res.status(409).json({ message: product.stock === 0 ? 'This product is out of stock.' : `Only ${product.stock} in stock${inCart ? `, and ${inCart} already in your cart` : ''}.` });
+        }
 
         if(cart){
             const itemIndex=cart.items.findIndex(p=>p.productId==productId);
