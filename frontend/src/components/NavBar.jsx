@@ -25,7 +25,9 @@ export default function Navbar({ user, onSignOut }) {
   useEffect(() => {
     const interceptor = axios.interceptors.response.use(null, (error) => {
       const token = localStorage.getItem('token');
-      if (token && error.response?.status === 401 && error.config.headers.Authorization === `Bearer ${token}`) {
+      const sent = error.config?.headers.Authorization;
+      // Another request may have cleared the session already; a newer session must survive an old request
+      if (error.response?.status === 401 && sent && (!token || sent === `Bearer ${token}`)) {
         // The cart badge loads by itself, so it must not pull a visitor off the page
         const inBackground = error.config.params?.summary;
         if (inBackground) clearSession();
