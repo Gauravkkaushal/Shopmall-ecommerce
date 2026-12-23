@@ -7,7 +7,7 @@ ShopMall features a **modern glassmorphism UI**, secure authentication, admin da
 
 ## 🌟 **Live Demo**
 
-🔗 **Live Site:** *Coming Soon*
+🔗 **Live Site:** https://shopmall-ecommerce.vercel.app
 🎥 **Video Demo:** *Coming Soon*
 
 ---
